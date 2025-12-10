@@ -1,0 +1,111 @@
+{%- comment -%}
+  Sales Banner Section
+  
+  Theme Settings:
+  - Background Image: Upload a background image for the banner
+  - Heading: Customizable heading text with HTML support
+  - Button Text: Text for the call-to-action button
+  - Button Link: URL for the button
+  - End Date: Countdown end date and time
+{%- endcomment -%}
+
+{%- liquid
+  assign background_image = section.settings.background_image | img_url: '2000x'
+  assign heading = section.settings.heading | default: 'Final days of our <b>Summer Sale.<br>Save up to 30%</b> on selected items.'
+  assign button_text = section.settings.button_text | default: 'SHOP THE SALE'
+  assign button_url = section.settings.button_url | default: '#'
+  assign end_date = section.settings.end_date | default: '2024-12-31T23:59:59'
+  assign show_countdown = section.settings.show_countdown
+  assign background_image_style = 'none'
+
+  if background_image != blank
+    assign background_image_style = 'url(' | append: background_image | append: ')'
+  endif
+-%}
+
+{{ 'sales-banner.css' | asset_url | stylesheet_tag }}
+{{ 'sales-banner.js' | asset_url | script_tag }}
+
+<div
+  class="sale-banner"
+  style="--sale-banner-bg: {{ background_image_style }};"
+  data-section-type="sales-banner"
+  data-end-date="{{ end_date }}"
+>
+  <div class="sale-banner__content">
+    <div class="content__heading">{{ heading }}</div>
+    {% if button_text != blank %}
+      <a href="{{ button_url }}" class="content__button">{{ button_text }}</a>
+    {% endif %}
+  </div>
+
+  <div class="sale-banner__countdown-timer">
+    <div class="countdown-timer__icon">{{ 'countdown-timer-icon.svg' | inline_asset_content }}</div>
+    <div class="countdown-timer__time" data-countdown>
+      <div class="countdown-timer__days"><span data-days>0</span> <span>days</span></div>
+      <div class="countdown-timer__separator">:</div>
+      <div class="countdown-timer__hours"><span data-hours>0</span> <span>hours</span></div>
+      <div class="countdown-timer__separator">:</div>
+      <div class="countdown-timer__minutes"><span data-minutes>0</span> <span>mins</span></div>
+      <div class="countdown-timer__separator">:</div>
+      <div class="countdown-timer__seconds"><span data-seconds>0</span> <span>secs</span></div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Sales Banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Final days of our <b>Summer Sale.<br>Save up to 30%</b> on selected items.</p>",
+      "info": "Customize the heading text. HTML is supported."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "SHOP THE SALE"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Countdown Timer"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End Date & Time",
+      "info": "Format: YYYY-MM-DDTHH:MM:SS (e.g., 2025-12-31T23:59:59)",
+      "default": "2025-12-31T23:59:59"
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background Image",
+      "info": "Recommended size: 1920x600px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sales Banner",
+      "category": "Promotional"
+    }
+  ]
+}
+{% endschema %}
